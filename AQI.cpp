@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <cmath>
 #include <iostream>
 #include <curl/curl.h>
 #include "json.hpp"
@@ -90,6 +91,16 @@ int main() {
         std::cerr << "Invalid PurpleAir response: " << error.what() << '\n';
         return 1;
     }
+    if (!std::isfinite(PM) || PM < 0.0) {
+        std::cerr << "PurpleAir returned an invalid PM2.5 concentration.\n";
+        return 1;
+    }
+    PM = std::floor(PM * 10.0 + 1e-9) / 10.0;
+    if (PM > 325.4) {
+        std::cerr << "PM2.5 concentration exceeds the supported AQI range.\n";
+        return 1;
+    }
+
     float lh, ll, ch, cl;
     if (PM <= 9.0) {
         lh = 50,
@@ -116,12 +127,12 @@ int main() {
         ll = 201,
         ch = 225.4,
         cl = 125.5;
-    } else if (PM >= 225.5 && PM <= 325.4) {
+    } else {
         lh = 500,
         ll = 301,
         ch = 325.4,
         cl = 225.5;
-    } else {std::cout << "SYSTEM OVERLOAD.";}
+    }
 
     // std::cout << lh << ' ' << ll << ' ' << ch << ' ' << cl;
     // std::cout << "\n" << PM;
