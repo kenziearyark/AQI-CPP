@@ -61,13 +61,25 @@ int main() {
 
 
     long statusCode = 0;
-    curl_easy_getinfo(
+    CURLcode infoResult = curl_easy_getinfo(
         curl,
         CURLINFO_RESPONSE_CODE,
         &statusCode
     );                              // check connection (info)
+    curl_slist_free_all(headers);
+    curl_easy_cleanup(curl);
+
+    if (result != CURLE_OK) {
+        std::cerr << "Request failed: " << curl_easy_strerror(result) << '\n';
+        return 1;
+    }
+    if (infoResult != CURLE_OK) {
+        std::cerr << "Could not read the HTTP response status.\n";
+        return 1;
+    }
     if (statusCode != 200) {
-        std::cout << statusCode << " Error!";
+        std::cerr << "PurpleAir returned HTTP " << statusCode << ".\n";
+        return 1;
     }
 
     nlohmann::json json = nlohmann::json::parse(response);
