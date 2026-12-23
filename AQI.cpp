@@ -82,8 +82,14 @@ int main() {
         return 1;
     }
 
-    nlohmann::json json = nlohmann::json::parse(response);
-    double PM = json["sensor"]["pm2.5_atm"].get<double>();
+    double PM;
+    try {
+        const nlohmann::json json = nlohmann::json::parse(response);
+        PM = json.at("sensor").at("pm2.5_atm").get<double>();
+    } catch (const nlohmann::json::exception& error) {
+        std::cerr << "Invalid PurpleAir response: " << error.what() << '\n';
+        return 1;
+    }
     float lh, ll, ch, cl;
     if (PM <= 9.0) {
         lh = 50,
